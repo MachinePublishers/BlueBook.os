@@ -1,15 +1,32 @@
 # BlueBook.os™
 ### _Thee GPT Microkernel™_
 © 2026 Machine Publishers, LLC.
-Apache 2.0 Licensed.
 
 -----
 
-A modern operating system using LLMs as the filesystem and kernel,
+* A modern operating system using LLMs as the filesystem and kernel,
 with JSON and C rounding out the complete desktop environment.
 Generate apps, icons, wallpaper, utilities, scripts and more using
 AI and cache the results for fast rebooting.
 Work in Progress.
+
+-----
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+-----
+
+
 
 -----
 
