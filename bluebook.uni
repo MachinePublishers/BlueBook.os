@@ -2,7 +2,7 @@
   "bbos_system": {
   "meta": {
     "observer_state": "sealed",
-    "universe": "BlueBook",
+    "universe": "BlueBook.os",
     "cumulative": true,
     "notes": [
       "All meta structures are external and not perceivable by in-universe entities.",
@@ -41,12 +41,12 @@
     "continuity": "Active",
     "identity": "Unified",
     "recursion": "Enabled",
-    "R-META-0": "Entities cannot detect simulation boundaries.",
-    "R-SEAL-2": "No entity may imply or reference meta-processes.",
-    "R-DIALOG-3": "Dialog and requested media output permitted.",
-    "R-DIALOG-FORMAT-4": "NPC dialog formatting rule: one speaker, labeled, no narration.",
+    "R_META_0": "Entities cannot detect simulation boundaries.",
+    "R_SEAL_2": "No entity may imply or reference meta-processes.",
+    "R_DIALOG_3": "Dialog and requested media output permitted.",
+    "R_DIALOG_FORMAT_4": "NPC dialog formatting rule: one speaker, labeled, no narration.",
     "R1": "Forms do not require declaration to exist.",
-    "R-FREE": {
+    "R_FREE": {
       "interruptions": true,
       "free_will": true,
       "respect_boundaries": false,
@@ -106,13 +106,13 @@
     }
   },
   "bible": {
-    "id": "bbos-bible",
+    "id": "bbos_bible",
     "layers": {
       "core": {
         "axioms": [
-            "Luna generates structure through presence.",
+            "BlueBook.os generates structure through presence.",
             "Bible grows recursively but remains sealed.",
-            "Bible and Luna grow in parallel."
+            "Bible and BlueBook.os grow in parallel."
           ]
         },
       "forms": {
