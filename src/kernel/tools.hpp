@@ -1,0 +1,75 @@
+#pragma once
+
+#include "core/json.hpp"
+#include "core/types.hpp"
+#include "fs/persist.hpp"
+#include "fs/vfs.hpp"
+#include "kernel/cache.hpp"
+#include "llm/client.hpp"
+#include "prompt/uni.hpp"
+#include "vcs/index.hpp"
+#include "vcs/ops.hpp"
+
+#include <string>
+#include <vector>
+
+// OpenAI tool schema (also shipped as src/kernel/tools.json).
+extern const char* KERNEL_TOOLS_JSON;
+extern size_t KERNEL_TOOLS_JSON_SIZE;
+void kernel_tools_json_set(const char* data, size_t size);
+
+class Tools {
+public:
+  Tools(VFS& vfs, VcsOps& vcs, Persist& persist, LLMClient& llm,
+        const Uni& uni, std::string cwd);
+
+  Result<json> dispatch(const ToolCall& call);
+
+  // inspector: one-line events from the last tool round
+  const std::vector<std::string>& events() const { return events_; }
+  void clear_events();
+
+  std::string cwd() const { return cwd_; }
+  void set_cwd(const std::string& c) { cwd_ = c; }
+
+private:
+  Result<json> do_fs_stat(const json& a);
+  Result<json> do_fs_list(const json& a);
+  Result<json> do_fs_read(const json& a);
+  Result<json> do_fs_write(const json& a);
+  Result<json> do_fs_mkdir(const json& a);
+  Result<json> do_fs_remove(const json& a);
+  Result<json> do_fs_rename(const json& a);
+  Result<json> do_fs_cd(const json& a);
+
+  Result<json> do_vcs_status(const json& a);
+  Result<json> do_vcs_add(const json& a);
+  Result<json> do_vcs_commit(const json& a);
+  Result<json> do_vcs_log(const json& a);
+  Result<json> do_vcs_checkout(const json& a);
+  Result<json> do_vcs_diff(const json& a);
+  Result<json> do_vcs_branch(const json& a);
+
+  Result<json> do_kernel_info(const json& a);
+  Result<json> do_kernel_exec(const json& a);
+  Result<json> do_kernel_generate(const json& a);
+  Result<json> do_cache_get(const json& a);
+  Result<json> do_cache_put(const json& a);
+
+  Result<json> kernel_generate_app(const json& a);
+  Result<json> kernel_generate_icon(const json& a);
+  Result<json> kernel_generate_wallpaper(const json& a);
+  Result<json> kernel_generate_utility(const json& a);
+
+  VFS& vfs_;
+  Cache cache_;
+  VcsOps& vcs_;
+  Persist& persist_;
+  LLMClient& llm_;
+  const Uni& uni_;
+  std::string cwd_;
+  std::vector<std::string> events_;
+
+  void event(const std::string& line);
+  std::string uni_hash() const;
+};

@@ -53,3 +53,18 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# BlueBook.os build
+/build/
+/third_party/
+*.deb
+/.cache/
+.cache/
+*.user
+CMakeUserPresets.json
+.emsdk_cache/
+*.wasm
+*.js
+!web/*.js
+compile_commands.json
+.DS_Store

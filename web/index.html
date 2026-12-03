@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueBook.os</title>
+<style>
+  :root { --pink:#ff2d95; --bg:#07070b; --fg:#eee; --dim:#8a8a96; --panel:rgba(8,8,14,.82); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#050507; color:var(--fg);
+    font:14px/1.45 ui-monospace, "IBM Plex Mono", Menlo, Consolas, monospace; }
+  body {
+    background: #050507 url("/assets/Wallpaper1.png") center/cover no-repeat fixed;
+  }
+  #app { min-height:100%; display:grid; grid-template-rows:auto 1fr auto;
+    background: linear-gradient(180deg, rgba(5,5,8,.35), rgba(5,5,8,.72)); }
+  header, footer { padding:.55rem 1rem; background:var(--panel); backdrop-filter:blur(8px);
+    display:flex; gap:1rem; align-items:center; }
+  header h1 { font-size:1rem; margin:0; color:var(--pink); letter-spacing:.04em; font-weight:600; }
+  header .meta, footer { color:var(--dim); font-size:.85rem; }
+  main { display:grid; grid-template-columns: 220px 1fr; min-height:0; }
+  #files { overflow:auto; padding:.8rem; background:var(--panel); border-right:1px solid #1c1c28; }
+  #files h2 { margin:0 0 .5rem; font-size:.75rem; color:var(--pink); text-transform:uppercase; letter-spacing:.08em; }
+  #files button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--fg);
+    font:inherit; padding:.15rem .2rem; cursor:pointer; }
+  #files button:hover { color:var(--pink); }
+  #termwrap { display:flex; flex-direction:column; min-height:0; }
+  #term { flex:1; overflow:auto; padding:1rem; white-space:pre-wrap; word-break:break-word; }
+  #term .prompt { color:var(--pink); }
+  #term .out { color:#d8d8e2; }
+  #term .aria { color:#ffb3dc; }
+  form { display:flex; gap:.5rem; padding:.6rem 1rem; background:var(--panel); }
+  input[type=text] { flex:1; background:#0c0c14; border:1px solid #2a2a3a; color:var(--fg);
+    font:inherit; padding:.45rem .6rem; outline:none; }
+  input[type=text]:focus { border-color:var(--pink); }
+  button.go { background:var(--pink); color:#14010a; border:0; font:inherit; font-weight:700;
+    padding:.45rem .9rem; cursor:pointer; }
+  .busy { opacity:.6; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>BlueBook.os</h1>
+    <div class="meta" id="status">connecting…</div>
+  </header>
+  <main>
+    <aside id="files"><h2>files</h2><div id="filelist"></div></aside>
+    <div id="termwrap">
+      <div id="term"></div>
+      <form id="f">
+        <input id="cmd" type="text" autocomplete="off" spellcheck="false" autofocus placeholder="help">
+        <button class="go" type="submit">enter</button>
+      </form>
+    </div>
+  </main>
+  <footer id="foot">bbos</footer>
+</div>
+<script>
+const term = document.getElementById('term');
+const cmd = document.getElementById('cmd');
+const filelist = document.getElementById('filelist');
+const statusEl = document.getElementById('status');
+const foot = document.getElementById('foot');
+let cwd = '/home/user';
+let busy = false;
+
+function print(html) {
+  term.insertAdjacentHTML('beforeend', html + '\n');
+  term.scrollTop = term.scrollHeight;
+}
+function promptLine(line) {
+  print('<span class="prompt">bbos:' + cwd + '$</span> ' + escapeHtml(line));
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+function renderFiles(files) {
+  filelist.innerHTML = '';
+  const up = document.createElement('button');
+  up.textContent = '../';
+  up.onclick = () => run('cd ..');
+  filelist.appendChild(up);
+  (files || []).forEach(f => {
+    const b = document.createElement('button');
+    b.textContent = f.kind === 'dir' ? f.name + '/' : f.name;
+    b.onclick = () => {
+      if (f.kind === 'dir') run('cd ' + f.name);
+      else run('cat ' + f.name);
+    };
+    filelist.appendChild(b);
+  });
+}
+function applyState(j) {
+  if (j.cwd) cwd = j.cwd;
+  if (j.files) renderFiles(j.files);
+  statusEl.textContent = 'cwd ' + cwd;
+  foot.textContent = 'bbos:' + cwd;
+}
+async function refresh() {
+  try {
+    const r = await fetch('/api/state');
+    const j = await r.json();
+    applyState(j);
+    if (!term.dataset.booted) {
+      print('BlueBook.os');
+      print('type help');
+      (j.history || []).forEach(h => {
+        if (h.role === 'user') promptLine(h.content);
+        else if (h.role === 'assistant') print('<span class="aria">' + escapeHtml(h.content) + '</span>');
+      });
+      term.dataset.booted = '1';
+    }
+  } catch (e) {
+    statusEl.textContent = 'offline';
+  }
+}
+async function run(text) {
+  if (!text || busy) return;
+  busy = true;
+  document.getElementById('app').classList.add('busy');
+  promptLine(text);
+  try {
+    const r = await fetch('/api/input', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    const j = await r.json();
+    applyState(j);
+    (j.output || []).forEach(line => {
+      print('<span class="out">' + escapeHtml(line) + '</span>');
+    });
+  } catch (e) {
+    print('error: ' + e);
+  }
+  busy = false;
+  document.getElementById('app').classList.remove('busy');
+  cmd.focus();
+}
+document.getElementById('f').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const t = cmd.value;
+  cmd.value = '';
+  run(t);
+});
+refresh();
+</script>
+</body>
+</html>

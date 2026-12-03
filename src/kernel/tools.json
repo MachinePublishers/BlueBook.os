@@ -1,0 +1,150 @@
+[
+  { "type": "function", "function": {
+    "name": "fs_stat", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_list", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_read", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_write", "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "text": { "type": "string" },
+        "base64": { "type": "string" },
+        "mkdirs": { "type": "boolean" }
+      },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_mkdir", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" }, "recursive": { "type": "boolean" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_remove", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" }, "recursive": { "type": "boolean" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_rename", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "src": { "type": "string" }, "dst": { "type": "string" } },
+      "required": ["src", "dst"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "fs_cd", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_status", "strict": true, "parameters": {
+      "type": "object", "properties": {}, "required": [], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_add", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "path": { "type": "string" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_commit", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "message": { "type": "string" } },
+      "required": ["message"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_log", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "limit": { "type": "integer" } },
+      "required": [], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_checkout", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "ref": { "type": "string" }, "force": { "type": "boolean" } },
+      "required": ["ref"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_diff", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "ref": { "type": "string" }, "path": { "type": "string" } },
+      "required": [], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "vcs_branch", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "name": { "type": "string" } },
+      "required": [], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "kernel_info", "strict": true, "parameters": {
+      "type": "object", "properties": {}, "required": [], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "kernel_exec", "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": { "path": { "type": "string" }, "argv": { "type": "array" } },
+      "required": ["path"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "kernel_generate", "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string" },
+        "name": { "type": "string" },
+        "spec": { "type": "string" }
+      },
+      "required": ["kind", "name", "spec"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "cache_get", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "key": { "type": "string" } },
+      "required": ["key"], "additionalProperties": false
+    }
+  }},
+  { "type": "function", "function": {
+    "name": "cache_put", "strict": true,
+    "parameters": {
+      "type": "object", "properties": { "key": { "type": "string" }, "path": { "type": "string" } },
+      "required": ["key", "path"], "additionalProperties": false
+    }
+  }]
+]

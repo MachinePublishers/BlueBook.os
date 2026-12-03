@@ -1,0 +1,35 @@
+#include "prompt/uni.hpp"
+#include "prompt/assemble.hpp"
+#include <cassert>
+#include <iostream>
+
+int main() {
+  // minimal valid uni
+  std::string raw = R"({"bbos_system":{"meta":{"observer_state":"sealed"}}})";
+  Uni u;
+  assert(uni_load_bytes(raw, u) == Err::Ok);
+  assert(uni_valid(u));
+  std::cout << "uni loads OK\n";
+
+  // assemble puts system first
+  std::vector<WireMessage> history = {{"user", "hello"}};
+  Assembled a = assemble(u, "kernel addendum line", history, 4096);
+  assert(!a.messages.empty());
+  assert(a.messages[0].role == "system");
+  assert(a.messages[0].content.find("bbos_system") != std::string::npos);
+  assert(a.messages[0].content.find("kernel addendum line") != std::string::npos);
+  assert(a.messages.size() == 2);  // system + user
+  assert(a.messages[1].role == "user");
+  std::cout << "assemble: system first OK (tokens ~" << a.approx_tokens << ")\n";
+
+  // token budget drops oldest history
+  std::vector<WireMessage> long_hist;
+  for (int i = 0; i < 20; ++i)
+    long_hist.push_back({"user", std::string(2000, 'x')});
+  Assembled b = assemble(u, "", long_hist, 200);
+  assert(b.messages.size() == 1);  // only system fits
+  std::cout << "budget drop OK\n";
+
+  std::cout << "test_prompt: PASS\n";
+  return 0;
+}

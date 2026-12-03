@@ -1,0 +1,70 @@
+#include "llm/client.hpp"
+#include "core/log.hpp"
+
+#include <httplib.h>
+
+#include <cstdlib>
+
+namespace {
+
+bool parse_url(const std::string& url, std::string& host, int& port, std::string& path) {
+  size_t scheme_end = url.find("://");
+  if (scheme_end == std::string::npos) return false;
+  size_t rest = scheme_end + 3;
+  size_t slash = url.find('/', rest);
+  std::string authority = (slash == std::string::npos) ? url.substr(rest)
+                                                       : url.substr(rest, slash - rest);
+  path = (slash == std::string::npos) ? std::string("/") : url.substr(slash);
+  size_t colon = authority.find(':');
+  if (colon != std::string::npos) {
+    host = authority.substr(0, colon);
+    port = std::atoi(authority.substr(colon + 1).c_str());
+  } else {
+    host = authority;
+    port = 80;
+  }
+  return true;
+}
+
+class NativeTransport : public HttpTransport {
+public:
+  Err post(const std::string& url,
+           const std::vector<std::pair<std::string, std::string>>& headers,
+           const std::string& body,
+           std::function<void(const char*, size_t)> on_chunk) override {
+    last_status_ = 0;
+    std::string host; int port = 80; std::string path;
+    if (!parse_url(url, host, port, path)) return Err::Io;
+
+    httplib::Client cli(host, port);
+    cli.set_connection_timeout(5, 0);
+    cli.set_read_timeout(300, 0);
+
+    httplib::Headers h;
+    for (auto& kv : headers) h.emplace(kv.first, kv.second);
+
+    auto res = cli.Post(path, h, body, "application/json");
+    if (res) {
+      last_status_ = res->status;
+      if (res->status != 200) return Err::Http;
+      if (on_chunk && !res->body.empty()) on_chunk(res->body.data(), res->body.size());
+    } else {
+      last_status_ = 0;
+      auto err = res.error();
+      LOG_ERROR("httplib error: " + std::to_string((int)err));
+      return Err::Http;
+    }
+    return Err::Ok;
+  }
+
+  int last_status() const override { return last_status_; }
+
+private:
+  int last_status_ = 0;
+};
+
+}  // namespace
+
+std::unique_ptr<HttpTransport> make_http_transport() {
+  return std::make_unique<NativeTransport>();
+}
