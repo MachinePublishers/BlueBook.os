@@ -14,7 +14,7 @@
 -----
 
 * A modern operating system using LLMs as the filesystem and kernel,
-with JSON and C rounding out the complete desktop environment.
+with JSON and C++ rounding out the complete desktop environment.
 Generate apps, icons, wallpaper, utilities, scripts and more using
 AI and cache the results for fast rebooting.
 Work in Progress.
